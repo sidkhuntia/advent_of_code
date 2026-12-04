@@ -1,58 +1,80 @@
 package main
 
 import (
-	"cmp"
 	"fmt"
-	"os"
-	"strings"
-	"strconv"
-	"slices"
+
+	utils "github.com/sidkhuntia/advent_of_code/utils"
 )
 
 func main() {
-	input, err := os.ReadFile("input/input.txt")
-
+	input, err := utils.ReadFileIntoString("input/input.txt")
 	if err != nil {
-		fmt.Println("File reading error", err)
+		fmt.Println("Error reading file:", err)
 		return
 	}
 
-	stringInput := string(input)
+	part1Result := part1(input)
+	fmt.Printf("Part 1 Result: %d\n", part1Result)
 
-	rows := strings.Split(stringInput, "\n")
- 
-	freq := map[int]int{}
+	part2Result := part2(input)
+	fmt.Printf("Part 2 Result: %d\n", part2Result)
+}
 
-	for _, row := range rows {
-		num, err := strconv.Atoi(row)
-		if err != nil {
-			fmt.Println("Error converting string to int:", err)
-			continue
-		}
-		freq[num] += 1
+func part1(input string) int {
+	currentColor := 'r'
+	distance := 0
+
+	const pattern string = "roygbv"
+	const plen int = len(pattern)
+
+	indexMap := make(map[rune]int)
+	for i, char := range pattern {
+		indexMap[char] = i
 	}
 
-	pairs := make([][2]int, 0, len(freq))
-
-	for num, count := range freq {
-		pairs = append(pairs, [2]int{num, count})
+	for _, char := range input {
+		if char == currentColor {
+			distance+= plen
+		} else {
+			diff := (indexMap[char] - indexMap[currentColor] + plen) % plen
+			distance += diff
+			currentColor = char
+		}
 	}
 
+	return distance
+}
 
-	slices.SortFunc(pairs, func(a, b [2]int) int {
-		if a[1] != b[1] {
-			return b[1] - a[1]
+func part2(input string) int {
+	currentColor := 'r'
+	distance := 0
+
+	const pattern string = "roygbv"
+	const plen int = len(pattern)
+
+	indexMap := make(map[rune]int)
+	for i, char := range pattern {
+		indexMap[char] = i
+	}
+
+	freq := make(map[rune]int)
+	for _, char := range input {
+		freq[char]++
+	}
+	freq['r']++
+
+	order := []rune{'r', 'v', 'b', 'g', 'y', 'o'}
+
+	for _, char := range order {
+		if freq[char] != 0 {
+			if (currentColor != char){
+				diff := (indexMap[char] - indexMap[currentColor] + plen) % plen
+				distance += diff
+			} 
+			distance += (freq[char] - 1)  * plen
+			currentColor = char
 		}
-		return cmp.Compare(a[0], b[0])
-	})
 
-	ans := pairs[0][0] * pairs[1][0] * pairs[2][0]
-	fmt.Println(ans)
-
-	// ---- PART 2 ----
-
-	slices.Reverse(pairs)
-
-	ans2 := pairs[0][0] * pairs[1][0] * pairs[2][0]
-	fmt.Println(ans2)
+	}
+	return distance
 }
