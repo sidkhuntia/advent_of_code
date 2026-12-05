@@ -1,9 +1,11 @@
 package utils
 
 import (
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func ReadFileIntoString(filepath string) (string, error) {
@@ -72,4 +74,12 @@ func AbsInt(a int) int {
 		return -a
 	}
 	return a
+}
+
+//	part1Result := utils.TimeFuncNs("part1", func() int { return part1(input) })
+func TimeFuncNs[T any](name string, fn func() T) T {
+	start := time.Now()
+	result := fn()
+	fmt.Printf("%s took %d ns\n", name, time.Since(start).Nanoseconds())
+	return result
 }
