@@ -82,9 +82,31 @@ func bfsLen(grid [][]int, start, blocked int) int {
 	}
 	return -1
 }
+func bfsLen2(grid [][]int, start, target int) int {
+	dist := make([]int, len(grid))
+	for i := range dist {
+		dist[i] = -1
+	}
+	dist[start] = 0
+	q := []int{start}
+
+	for len(q) > 0 {
+		n := q[0]
+		if n == target{
+			return dist[n]
+		}
+		q = q[1:]
+		for _, c := range grid[n] {
+			if dist[c] == -1 {
+				dist[c] = dist[n] + 1
+				q = append(q, c)
+			}
+		}
+	}
+	return -1
+}
 
 func part1(grid [][]int) int {
-	fmt.Println("[part1] grid length:", len(grid))
 
 	for i, ends := range grid {
 
@@ -105,6 +127,10 @@ func part1(grid [][]int) int {
 func part2(grid [][]int) int {
 
 	ans := 0
+	ad := bfsLen2(grid, 1, 2026)
+	bd := bfsLen2(grid, 2, 2026)
+	cd := bfsLen2(grid, 3, 2026)
 
+	fmt.Printf("%v %v %v\n", ad,bd,cd)
 	return ans
 }
