@@ -18,6 +18,9 @@ func ReadFileIntoString(filepath string) (string, error) {
 }
 
 func ParseInt(s string) int {
+	if(s == ""){
+		return 0
+	}
 	i, err := strconv.Atoi(s)
 	if err != nil {
 		panic(err)
