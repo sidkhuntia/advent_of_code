@@ -54,47 +54,48 @@ func buildGraph(edges []string) [][]int {
 			grid[e] = append(grid[e], k)
 		}
 	}
-
 	return grid
 
 }
-func bfsLen(grid [][]int, start, blocked int) int {
-	dist := make([]int, len(grid))
-	for i := range dist {
-		dist[i] = -1
-	}
-	dist[blocked] = 0
-	q := []int{start}
 
-	for len(q) > 0 {
-		n := q[0]
-		q = q[1:]
 
-		if len(grid[n]) == 2 {
-			return dist[n]
-		}
-		for _, c := range grid[n] {
-			if dist[c] == -1 {
-				dist[c] = dist[n] + 1
-				q = append(q, c)
-			}
+func adjacentCorners(grid [][]int) (dA, dB []int, w int) {
+	a := -1
+	for i, ends := range grid {
+		if len(ends) == 2 {
+			a = i
+			break
 		}
 	}
-	return -1
+	dA = bfsAll(grid, a)
+	b := -1
+	for i, ends := range grid {
+		if len(ends) == 2 && i != a && (b == -1 || dA[i] < dA[b]) {
+			b = i
+		}
+	}
+	return dA, bfsAll(grid, b), dA[b]
 }
-func bfsLen2(grid [][]int, start, target int) int {
+
+func part1(grid [][]int) int {
+	dA, dB, w := adjacentCorners(grid)
+	for i := range grid {
+		if len(grid[i]) > 0 && dA[i] == w && dB[i] == w {
+			return i
+		}
+	}
+	return 0
+}
+
+func bfsAll(grid [][]int, start int) []int {
 	dist := make([]int, len(grid))
 	for i := range dist {
 		dist[i] = -1
 	}
 	dist[start] = 0
 	q := []int{start}
-
 	for len(q) > 0 {
 		n := q[0]
-		if n == target{
-			return dist[n]
-		}
 		q = q[1:]
 		for _, c := range grid[n] {
 			if dist[c] == -1 {
@@ -103,34 +104,67 @@ func bfsLen2(grid [][]int, start, target int) int {
 			}
 		}
 	}
-	return -1
+	return dist
 }
 
-func part1(grid [][]int) int {
 
+func part2(grid [][]int) int {
+	a := -1
 	for i, ends := range grid {
+		if len(ends) == 2 {
+			a = i
+			break
+		}
+	}
+	dA := bfsAll(grid, a)
+	b := -1
+	for i, ends := range grid {
+		if len(ends) == 2 && i != a && (b == -1 || dA[i] < dA[b]) {
+			b = i
+		}
+	}
+	dB := bfsAll(grid, b)
+	w := dA[b]
 
-		if len(ends) == 4 {
+	pos := func(v int)[2]int {
+		return [2]int{(dA[v] - dB[v] + w) / 2, (dA[v] + dB[v] - w) / 2}
+	}
 
-			a := bfsLen(grid, grid[i][0], i) + 1
-			b := bfsLen(grid, grid[i][1], i) + 1
-			c := bfsLen(grid, grid[i][2], i) + 1
-			d := bfsLen(grid, grid[i][3], i) + 1
-			if a == b && a == c && a == d {
-				return i
+	points := [][2]int {{47,30}, {29,59}, {56,35}}
+
+	for sw := 0; sw<2; sw++{
+		for sx:=-1; sx<2; sx+=2{
+			for sy:=-1; sy<2; sy+=2 {
+				tf := func(pos [2]int) [2]int{
+					if sw == 1{
+						pos = [2]int{pos[1], pos[0]}
+					}
+					return [2]int{pos[0] * sx, pos[1]*sy}
+				}
+
+				a:= tf(pos(1))
+
+				dx := points[0][0] - a[0] 
+				dy := points[0][1] - a[1]
+
+				check := true
+
+				for i := 1; i<3; i++ {
+					p := tf(pos(i+1))
+					if p[0] + dx != points[i][0] || p[1] + dy != points[i][1]{
+						check = false
+					}
+				}
+
+				if check {
+					ans :=tf(pos(2026))
+					x := ans[0] + dx 
+					y := ans[1] + dy
+					fmt.Printf("%v, %v", x,y)
+					return 1
+				}
 			}
 		}
 	}
-	return 0
-}
-
-func part2(grid [][]int) int {
-
-	ans := 0
-	ad := bfsLen2(grid, 1, 2026)
-	bd := bfsLen2(grid, 2, 2026)
-	cd := bfsLen2(grid, 3, 2026)
-
-	fmt.Printf("%v %v %v\n", ad,bd,cd)
-	return ans
+	return 1
 }
